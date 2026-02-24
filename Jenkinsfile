@@ -51,14 +51,43 @@ pipeline {
         //     }
         // }
 
+        // stage('Deploy with PM2') {
+        //     steps {
+        //         sh '''
+        //         cd $WORKSPACE
+        //         pm2 stop demonext || true
+        //         pm2 delete demonext || true
+        //         pm2 start npm --name demonext -- run start
+        //         pm2 save
+        //         '''
+        //     }
+        // }
+
         stage('Deploy with PM2') {
             steps {
                 sh '''
-                cd $WORKSPACE
-                pm2 stop demonext || true
-                pm2 delete demonext || true
-                pm2 start npm --name demonext -- run start
-                pm2 save
+                    cd $WORKSPACE
+
+                    # Clear old app
+                    rm -rf $APP_DIR/*
+            
+                    # Copy latest build
+                    cp -r . $APP_DIR/
+            
+                    cd $APP_DIR
+
+                    # Install only production dependencies
+                    npm install --production
+
+                    # Restart or start app
+                    if pm2 list | grep -q "$APP_NAME"; then
+                    pm2 restart $APP_NAME --update-env
+                    else
+                    pm2 start npm --name "$APP_NAME" -- run start --update-env
+                    fi
+
+                    # Save PM2 state
+                    pm2 save
                 '''
             }
         }
