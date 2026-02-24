@@ -7,7 +7,7 @@ export default function Home() {
   return (
     <div>
       <h1>
-        Welcome! You are ready to build a Next.js app. This is Milad in your servings. Finally done....
+        Welcome! You are ready to build a Next.js app.Finally done....
       </h1>
     </div>
   );
