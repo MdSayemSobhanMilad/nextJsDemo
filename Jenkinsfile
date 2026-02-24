@@ -30,23 +30,35 @@ pipeline {
             }
         }
 
+        // stage('Deploy with PM2') {
+        //     steps {
+        //         sh '''
+        //             cd $WORKSPACE
+        //             rm -rf $APP_DIR/*
+        //             cp -r . $APP_DIR/
+        //             cd $APP_DIR
+
+        //             npm install --production
+
+        //             if pm2 list | grep -q $APP_NAME; then
+        //                 pm2 restart $APP_NAME
+        //             else
+        //                 pm2 start npm --name "$APP_NAME" -- start
+        //             fi
+
+        //             pm2 save
+        //         '''
+        //     }
+        // }
+
         stage('Deploy with PM2') {
             steps {
                 sh '''
-                    cd $WORKSPACE
-                    rm -rf $APP_DIR/*
-                    cp -r . $APP_DIR/
-                    cd $APP_DIR
-
-                    npm install --production
-
-                    if pm2 list | grep -q $APP_NAME; then
-                        pm2 restart $APP_NAME
-                    else
-                        pm2 start npm --name "$APP_NAME" -- start
-                    fi
-
-                    pm2 save
+                cd $WORKSPACE
+                pm2 stop demonext || true
+                pm2 delete demonext || true
+                pm2 start npm --name demonext -- run start
+                pm2 save
                 '''
             }
         }
