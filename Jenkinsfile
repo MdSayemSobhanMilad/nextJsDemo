@@ -1,23 +1,20 @@
 pipeline {
     agent any
 
+    tools {
+        nodejs 'Node20'   // The name you set in Jenkins
+    }
+
     environment {
-        NODE_HOME = "/home/fronture/.nvm/versions/node/v20.20.0"
-        PATH = "${NODE_HOME}/bin:${env.PATH}"
         APP_DIR = "/home/fronture/nextApp/pipescript"
         APP_NAME = "next"
     }
 
     stages {
-
         stage('Check Node') {
             steps {
-                sh '''
-                    echo "Node Version:"
-                    node -v
-                    echo "NPM Version:"
-                    npm -v
-                '''
+                sh 'node -v'
+                sh 'npm -v'
             }
         }
 
@@ -37,23 +34,15 @@ pipeline {
             steps {
                 sh '''
                     cd $WORKSPACE
-
-                    echo "Copying build to deployment directory..."
                     rm -rf $APP_DIR/*
                     cp -r . $APP_DIR/
-
                     cd $APP_DIR
 
-                    echo "Installing production dependencies..."
                     npm install --production
 
-                    echo "Checking PM2 process..."
-
                     if pm2 list | grep -q $APP_NAME; then
-                        echo "App exists. Restarting..."
                         pm2 restart $APP_NAME
                     else
-                        echo "App not running. Starting..."
                         pm2 start npm --name "$APP_NAME" -- start
                     fi
 
@@ -64,11 +53,7 @@ pipeline {
     }
 
     post {
-        success {
-            echo " Deployment Successful!"
-        }
-        failure {
-            echo " Deployment Failed!"
-        }
+        success { echo "Deployment Successful!" }
+        failure { echo "Deployment Failed!" }
     }
 }
